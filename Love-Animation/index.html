@@ -1,0 +1,2699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+
+  <title>Only For You💜</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@500;700;900&display=swap"
+    rel="stylesheet"/>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050206;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+    }
+
+    #standaloneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #050206;
+      z-index: 99990;
+      display: none;
+      touch-action: none;
+    }
+
+    #fallbackOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+
+      background:
+        radial-gradient(
+          circle at center,
+          rgba(55, 5, 35, 0.55) 0%,
+          #0d040f 35%,
+          #050206 100%
+        );
+
+      z-index: 99995;
+
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+
+      transition:
+        opacity 0.8s ease,
+        visibility 0.8s ease;
+    }
+
+    #fallbackOverlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pulse-heart {
+      font-size: clamp(65px, 15vw, 110px);
+      color: #f43f5e;
+
+      filter:
+        drop-shadow(0 0 15px rgba(244, 63, 94, 0.7))
+        drop-shadow(0 0 35px rgba(244, 63, 94, 0.35));
+
+      animation: heartPulse 1.4s infinite ease-in-out;
+
+      margin-bottom: 24px;
+    }
+
+    .play-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: clamp(23px, 5vw, 34px);
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .play-subtitle {
+      font-size: clamp(10px, 2.5vw, 14px);
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    @keyframes heartPulse {
+      0% {
+        transform: scale(1);
+        filter:
+          drop-shadow(0 0 15px rgba(244, 63, 94, 0.6));
+      }
+
+      50% {
+        transform: scale(1.16);
+        filter:
+          drop-shadow(0 0 35px rgba(244, 63, 94, 1));
+      }
+
+      100% {
+        transform: scale(1);
+        filter:
+          drop-shadow(0 0 15px rgba(244, 63, 94, 0.6));
+      }
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+
+    #developerFooter {
+      position: fixed;
+
+      left: 50%;
+      bottom: clamp(14px, 3vh, 28px);
+
+      transform: translateX(-50%);
+
+      z-index: 100000;
+
+      color: rgba(255, 255, 255, 0.88);
+
+      font-family: "Space Grotesk", sans-serif;
+
+      font-size: clamp(
+        18px,
+        3.8vw,
+        30px
+      );
+
+      font-weight: 700;
+
+      letter-spacing: 0.02em;
+
+      text-align: center;
+
+      white-space: nowrap;
+
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, 0.35),
+        0 0 22px rgba(244, 63, 94, 0.55);
+
+      pointer-events: none;
+
+      display: none;
+    }
+
+    #developerFooter span {
+      color: #f43f5e;
+    }
+
+    @media (max-width: 600px) {
+      #developerFooter {
+        font-size: 21px;
+        bottom: 14px;
+      }
+    }
+
+    @media (min-width: 1000px) {
+      #developerFooter {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <audio
+    id="romanticSong"
+    preload="auto"
+    loop
+    playsinline
+  >
+    <source src="./romantic-song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <canvas id="standaloneCanvas"></canvas>
+
+  <div id="fallbackOverlay">
+
+    <div class="pulse-heart">
+      ❤️
+    </div>
+
+    <div class="play-title">
+      Tap to Play
+    </div>
+
+    <div class="play-subtitle">
+      Experience the Magic
+    </div>
+
+  </div>
+
+  <div id="developerFooter">
+    Developed by <span>Safin</span>
+  </div>
+
+
+<script>
+"use strict";
+
+function initStandaloneApp() {
+
+  console.log(
+    "Initializing Romantic Heart Animation..."
+  );
+
+
+  const canvas =
+    document.getElementById(
+      "standaloneCanvas"
+    );
+
+  const overlay =
+    document.getElementById(
+      "fallbackOverlay"
+    );
+
+  const footer =
+    document.getElementById(
+      "developerFooter"
+    );
+
+  const romanticSong =
+    document.getElementById(
+      "romanticSong"
+    );
+
+
+  canvas.style.display = "block";
+  overlay.style.display = "flex";
+  footer.style.display = "block";
+
+
+  const ctx =
+    canvas.getContext("2d");
+
+  let dpr =
+    Math.min(
+      window.devicePixelRatio || 1,
+      2
+    );
+
+
+  function resize() {
+
+    dpr =
+      Math.min(
+        window.devicePixelRatio || 1,
+        2
+      );
+
+    const width =
+      window.innerWidth;
+
+    const height =
+      window.innerHeight;
+
+
+    canvas.width =
+      Math.floor(width * dpr);
+
+    canvas.height =
+      Math.floor(height * dpr);
+
+
+    canvas.style.width =
+      width + "px";
+
+    canvas.style.height =
+      height + "px";
+
+
+    ctx.setTransform(
+      dpr,
+      0,
+      0,
+      dpr,
+      0,
+      0
+    );
+  }
+
+
+  window.addEventListener(
+    "resize",
+    resize,
+    { passive: true }
+  );
+
+
+  window.addEventListener(
+    "orientationchange",
+    () => {
+      setTimeout(resize, 200);
+    },
+    { passive: true }
+  );
+
+
+  resize();
+
+  const slides = [
+
+    {
+      text: "3",
+      duration: 1.7
+    },
+
+    {
+      text: "2",
+      duration: 1.7
+    },
+
+    {
+      text: "1",
+      duration: 1.7
+    },
+
+    {
+      text: "You",
+      duration: 2.0
+    },
+
+    {
+      text: "Are",
+      duration: 2.0
+    },
+
+    {
+      text: "My",
+      duration: 2.0
+    },
+
+    {
+      text: "Love",
+      duration: 2.8
+    }
+
+  ];
+
+
+  const heartText =
+    "I Love ❤️ You";
+
+  const heartSubText =
+    "Always & Forever";
+
+  let currentSlideIdx = -1;
+
+  let elapsedInSlide = 0;
+
+  let globalTime = 0;
+
+  let lastFrameTime =
+    performance.now();
+
+  let isPlaying = false;
+
+  let lastActiveSlide = -1;
+
+  let lastHeartbeatTrigger = 0;
+
+  let audioCtx = null;
+
+  let audioReady = false;
+
+
+  async function initAudio() {
+
+    try {
+
+      const AudioContext =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+
+      if (!AudioContext) {
+
+        console.warn(
+          "Web Audio API unavailable."
+        );
+
+        return false;
+      }
+
+
+      if (!audioCtx) {
+
+        audioCtx =
+          new AudioContext();
+      }
+
+
+      if (
+        audioCtx.state ===
+        "suspended"
+      ) {
+
+        await audioCtx.resume();
+      }
+
+
+      if (
+        audioCtx.state ===
+        "running"
+      ) {
+
+        audioReady = true;
+
+        return true;
+      }
+
+
+      return false;
+
+    } catch (error) {
+
+      console.warn(
+        "Audio initialization failed:",
+        error
+      );
+
+      return false;
+    }
+  }
+
+  async function startRomanticSong() {
+
+    try {
+
+      romanticSong.volume = 0.65;
+
+      romanticSong.currentTime = 0;
+
+      await romanticSong.play();
+
+      console.log(
+        "Romantic song started."
+      );
+
+    } catch (error) {
+
+      console.warn(
+        "Romantic song could not start.",
+        error
+      );
+    }
+  }
+
+
+  document.addEventListener(
+    "visibilitychange",
+    async () => {
+
+      if (
+        !document.hidden &&
+        isPlaying
+      ) {
+
+        if (
+          audioCtx &&
+          audioCtx.state !== "running"
+        ) {
+
+          await initAudio();
+        }
+
+
+        if (
+          romanticSong.paused
+        ) {
+
+          try {
+
+            await romanticSong.play();
+
+          } catch (e) {
+
+            console.warn(
+              "Song resume failed."
+            );
+          }
+        }
+      }
+    }
+  );
+
+  function playTick(
+    freq = 600,
+    duration = 0.1
+  ) {
+
+    try {
+
+      if (
+        !audioCtx ||
+        audioCtx.state !== "running"
+      ) {
+        return;
+      }
+
+
+      const osc =
+        audioCtx.createOscillator();
+
+      const gain =
+        audioCtx.createGain();
+
+      const now =
+        audioCtx.currentTime;
+
+
+      osc.type =
+        "triangle";
+
+
+      osc.frequency.setValueAtTime(
+        freq,
+        now
+      );
+
+
+      osc.frequency.exponentialRampToValueAtTime(
+        100,
+        now + duration
+      );
+
+
+      gain.gain.setValueAtTime(
+        0.0001,
+        now
+      );
+
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.15,
+        now + 0.01
+      );
+
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + duration
+      );
+
+
+      osc.connect(gain);
+
+      gain.connect(
+        audioCtx.destination
+      );
+
+
+      osc.start(now);
+
+      osc.stop(
+        now + duration + 0.02
+      );
+
+    } catch (e) {}
+  }
+
+  function playHeartbeat() {
+
+    try {
+
+      if (
+        !audioCtx ||
+        audioCtx.state !== "running"
+      ) {
+        return;
+      }
+
+
+      const now =
+        audioCtx.currentTime;
+
+
+      [0, 0.18].forEach(
+        (delay) => {
+
+          const osc =
+            audioCtx.createOscillator();
+
+          const gain =
+            audioCtx.createGain();
+
+
+          osc.type =
+            "sine";
+
+
+          osc.frequency.setValueAtTime(
+            65,
+            now + delay
+          );
+
+
+          osc.frequency.exponentialRampToValueAtTime(
+            20,
+            now + delay + 0.15
+          );
+
+
+          gain.gain.setValueAtTime(
+            0.0001,
+            now + delay
+          );
+
+
+          gain.gain.exponentialRampToValueAtTime(
+            0.3,
+            now + delay + 0.01
+          );
+
+
+          gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            now + delay + 0.15
+          );
+
+
+          osc.connect(gain);
+
+          gain.connect(
+            audioCtx.destination
+          );
+
+
+          osc.start(
+            now + delay
+          );
+
+
+          osc.stop(
+            now + delay + 0.15
+          );
+
+        }
+      );
+
+    } catch (e) {}
+  }
+
+  function playTransitionChord() {
+
+    try {
+
+      if (
+        !audioCtx ||
+        audioCtx.state !== "running"
+      ) {
+        return;
+      }
+
+
+      const now =
+        audioCtx.currentTime;
+
+
+      const notes = [
+        261.63,
+        329.63,
+        392.00,
+        523.25
+      ];
+
+
+      notes.forEach(
+        (freq, idx) => {
+
+          const osc =
+            audioCtx.createOscillator();
+
+          const gain =
+            audioCtx.createGain();
+
+
+          const start =
+            now + idx * 0.04;
+
+
+          osc.type =
+            "sine";
+
+
+          osc.frequency.setValueAtTime(
+            freq,
+            start
+          );
+
+
+          gain.gain.setValueAtTime(
+            0.0001,
+            start
+          );
+
+
+          gain.gain.exponentialRampToValueAtTime(
+            0.08,
+            start + 0.01
+          );
+
+
+          gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            start + 1.2
+          );
+
+
+          osc.connect(gain);
+
+          gain.connect(
+            audioCtx.destination
+          );
+
+
+          osc.start(start);
+
+          osc.stop(
+            start + 1.2
+          );
+
+        }
+      );
+
+    } catch (e) {}
+  }
+
+  function playSparkle() {
+
+    try {
+
+      if (
+        !audioCtx ||
+        audioCtx.state !== "running"
+      ) {
+        return;
+      }
+
+
+      const now =
+        audioCtx.currentTime;
+
+
+      const freq =
+        800 +
+        Math.random() * 600;
+
+
+      const osc =
+        audioCtx.createOscillator();
+
+      const gain =
+        audioCtx.createGain();
+
+
+      osc.type =
+        "triangle";
+
+
+      osc.frequency.setValueAtTime(
+        freq,
+        now
+      );
+
+
+      osc.frequency.exponentialRampToValueAtTime(
+        freq / 2,
+        now + 0.3
+      );
+
+
+      gain.gain.setValueAtTime(
+        0.0001,
+        now
+      );
+
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.06,
+        now + 0.01
+      );
+
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + 0.3
+      );
+
+
+      osc.connect(gain);
+
+      gain.connect(
+        audioCtx.destination
+      );
+
+
+      osc.start(now);
+
+      osc.stop(
+        now + 0.3
+      );
+
+    } catch (e) {}
+  }
+
+  const particleCount =
+    window.innerWidth < 600
+      ? 650
+      : 1100;
+
+
+  const particles = [];
+
+  const clickHearts = [];
+
+  const rosePetals = [];
+
+
+  const offscreenCanvas =
+    document.createElement("canvas");
+
+  function drawTinyHeart(
+    ctx,
+    x,
+    y,
+    size
+  ) {
+
+    ctx.beginPath();
+
+
+    const d =
+      size * 1.35;
+
+
+    ctx.moveTo(
+      x,
+      y + d * 0.3
+    );
+
+
+    ctx.bezierCurveTo(
+      x,
+      y - d * 0.45,
+      x - d * 0.95,
+      y - d * 0.45,
+      x - d * 0.95,
+      y + d * 0.2
+    );
+
+
+    ctx.bezierCurveTo(
+      x - d * 0.95,
+      y + d * 0.7,
+      x - d * 0.45,
+      y + d * 1.05,
+      x,
+      y + d * 1.4
+    );
+
+
+    ctx.bezierCurveTo(
+      x + d * 0.45,
+      y + d * 1.05,
+      x + d * 0.95,
+      y + d * 0.7,
+      x + d * 0.95,
+      y + d * 0.2
+    );
+
+
+    ctx.bezierCurveTo(
+      x + d * 0.95,
+      y - d * 0.45,
+      x,
+      y - d * 0.45,
+      x,
+      y + d * 0.3
+    );
+
+
+    ctx.closePath();
+
+    ctx.fill();
+  }
+
+  for (
+    let i = 0;
+    i < particleCount;
+    i++
+  ) {
+
+    const px =
+      Math.random() *
+      window.innerWidth;
+
+
+    const py =
+      Math.random() *
+        window.innerHeight *
+        1.5 -
+      window.innerHeight * 0.5;
+
+
+    particles.push({
+
+      x: px,
+      y: py,
+
+      vx:
+        (Math.random() - 0.5) *
+        0.3,
+
+      vy:
+        0.5 +
+        Math.random() * 0.8,
+
+      targetX: px,
+      targetY: py,
+
+      originalTargetX: px,
+      originalTargetY: py,
+
+      size:
+        Math.random() * 1.8 + 1,
+
+      alpha:
+        0.1 +
+        Math.random() * 0.8,
+
+      color:
+        "#ffffff",
+
+      isSpare:
+        true,
+
+      angle:
+        Math.random() *
+        Math.PI *
+        2,
+
+      speed:
+        0.2 +
+        Math.random() *
+        0.8
+    });
+  }
+
+  function sampleHeartPoints(
+    w,
+    h,
+    count
+  ) {
+
+    const pts = [];
+
+
+    const centerX =
+      w / 2;
+
+
+    const centerY =
+      h / 2 -
+      h * 0.05;
+
+
+    let scale =
+      Math.min(w, h) *
+      0.016;
+
+
+    if (
+      heartText.length > 12
+    ) {
+
+      scale =
+        Math.min(w, h) *
+        (
+          0.016 +
+          Math.min(
+            0.008,
+            (heartText.length - 12) *
+            0.0011
+          )
+        );
+    }
+
+
+    for (
+      let layer = 0;
+      layer < 2;
+      layer++
+    ) {
+
+      const currentScale =
+        scale -
+        layer * 0.6;
+
+
+      for (
+        let i = 0;
+        i < count / 2;
+        i++
+      ) {
+
+        const t =
+          (
+            i /
+            (count / 2)
+          ) *
+          Math.PI *
+          2;
+
+
+        const xVal =
+          16 *
+          Math.pow(
+            Math.sin(t),
+            3
+          );
+
+
+        const yVal =
+          -(
+            13 *
+              Math.cos(t) -
+            5 *
+              Math.cos(2 * t) -
+            2 *
+              Math.cos(3 * t) -
+            Math.cos(4 * t)
+          );
+
+
+        pts.push({
+
+          x:
+            centerX +
+            xVal *
+              currentScale,
+
+          y:
+            centerY +
+            yVal *
+              currentScale
+        });
+      }
+    }
+
+
+    return pts;
+  }
+
+  function sampleTextPoints(
+    text,
+    w,
+    h
+  ) {
+
+    const upperText =
+      text.toUpperCase();
+
+
+    offscreenCanvas.width =
+      w;
+
+    offscreenCanvas.height =
+      h;
+
+
+    const oCtx =
+      offscreenCanvas.getContext(
+        "2d"
+      );
+
+
+    if (!oCtx) {
+      return [];
+    }
+
+
+    oCtx.clearRect(
+      0,
+      0,
+      w,
+      h
+    );
+
+
+    let fontSize =
+      Math.floor(w * 0.18);
+
+
+    if (
+      upperText.length > 4
+    ) {
+
+      fontSize =
+        Math.floor(
+          w *
+          (
+            0.8 /
+            upperText.length
+          )
+        );
+    }
+
+
+    fontSize =
+      Math.min(
+        fontSize,
+        Math.floor(h * 0.5)
+      );
+
+
+    fontSize =
+      Math.max(
+        fontSize,
+        28
+      );
+
+
+    oCtx.font =
+      `900 ${fontSize}px "Space Grotesk", sans-serif`;
+
+
+    oCtx.textAlign =
+      "center";
+
+
+    oCtx.textBaseline =
+      "middle";
+
+
+    oCtx.fillStyle =
+      "#ffffff";
+
+
+    oCtx.fillText(
+      upperText,
+      w / 2,
+      h / 2
+    );
+
+
+    const imgData =
+      oCtx.getImageData(
+        0,
+        0,
+        w,
+        h
+      );
+
+
+    const data =
+      imgData.data;
+
+
+    const pts = [];
+
+
+    const step =
+      Math.max(
+        2,
+        Math.floor(
+          (
+            w * h
+          ) /
+          (
+            window.innerWidth < 600
+              ? 65000
+              : 100000
+          )
+        )
+      );
+
+
+    for (
+      let y = 0;
+      y < h;
+      y += step
+    ) {
+
+      for (
+        let x = 0;
+        x < w;
+        x += step
+      ) {
+
+        const idx =
+          (y * w + x) * 4;
+
+
+        if (
+          data[idx] >
+          128
+        ) {
+
+          pts.push({
+
+            x:
+              x +
+              (
+                Math.random() -
+                0.5
+              ) *
+              1.5,
+
+            y:
+              y +
+              (
+                Math.random() -
+                0.5
+              ) *
+              1.5
+          });
+        }
+      }
+    }
+
+
+    return pts;
+  }
+
+  function triggerSlideTransition(
+    slideIdx
+  ) {
+
+    let targets = [];
+
+
+    const isHeartSlide =
+      slideIdx ===
+      slides.length;
+
+
+    if (
+      slideIdx === -1
+    ) {
+
+    } else if (
+      isHeartSlide
+    ) {
+
+      targets =
+        sampleHeartPoints(
+          window.innerWidth,
+          window.innerHeight,
+          Math.floor(
+            particleCount * 0.65
+          )
+        );
+
+    } else if (
+      slides[slideIdx]
+    ) {
+
+      targets =
+        sampleTextPoints(
+          slides[slideIdx].text,
+          window.innerWidth,
+          window.innerHeight
+        );
+    }
+
+    if (
+      isPlaying &&
+      lastActiveSlide !==
+      slideIdx
+    ) {
+
+      lastActiveSlide =
+        slideIdx;
+
+
+      if (
+        slideIdx === -1
+      ) {
+
+        playTick(
+          500,
+          0.1
+        );
+
+      } else if (
+        isHeartSlide
+      ) {
+
+        playTransitionChord();
+
+        playHeartbeat();
+
+      } else {
+
+        const currentSlide =
+          slides[slideIdx];
+
+
+        const isNumeric =
+          currentSlide &&
+          !isNaN(
+            Number(
+              currentSlide.text
+            )
+          );
+
+
+        if (isNumeric) {
+
+          playTick(
+            600 +
+            slideIdx * 100,
+            0.12
+          );
+
+        } else {
+
+          playTransitionChord();
+        }
+      }
+    }
+
+
+    const targetCount =
+      targets.length;
+
+
+    for (
+      let i = 0;
+      i < particles.length;
+      i++
+    ) {
+
+      const p =
+        particles[i];
+
+
+      if (
+        i < targetCount
+      ) {
+
+        p.targetX =
+          targets[i].x;
+
+        p.targetY =
+          targets[i].y;
+
+        p.originalTargetX =
+          targets[i].x;
+
+        p.originalTargetY =
+          targets[i].y;
+
+        p.isSpare =
+          false;
+
+        p.color =
+          "#ffffff";
+
+      } else {
+
+        p.isSpare =
+          true;
+
+
+        p.vx =
+          (
+            Math.random() -
+            0.5
+          ) *
+          0.3;
+
+
+        p.vy =
+          0.5 +
+          Math.random() *
+          0.8;
+
+
+        p.targetX =
+          p.x;
+
+        p.targetY =
+          p.y;
+
+        p.color =
+          "#f43f5e";
+      }
+    }
+  }
+
+  function createRosePetals() {
+
+    if (
+      rosePetals.length > 0
+    ) {
+      return;
+    }
+
+
+    const amount =
+      window.innerWidth < 600
+        ? 18
+        : 30;
+
+
+    for (
+      let i = 0;
+      i < amount;
+      i++
+    ) {
+
+      rosePetals.push({
+
+        x:
+          Math.random() *
+          window.innerWidth,
+
+        y:
+          Math.random() *
+          window.innerHeight,
+
+        size:
+          4 +
+          Math.random() *
+          8,
+
+        angle:
+          Math.random() *
+          Math.PI *
+          2,
+
+        spin:
+          (
+            Math.random() -
+            0.5
+          ) *
+          0.015,
+
+        speedY:
+          0.4 +
+          Math.random() *
+          0.7,
+
+        speedX:
+          -0.3 +
+          Math.random() *
+          0.5,
+
+        opacity:
+          0.15 +
+          Math.random() *
+          0.4
+      });
+    }
+  }
+
+  function tick(now) {
+
+    requestAnimationFrame(
+      tick
+    );
+
+
+    if (!isPlaying) {
+
+      lastFrameTime =
+        now;
+
+      return;
+    }
+
+
+    const delta =
+      Math.min(
+        0.05,
+        (
+          now -
+          lastFrameTime
+        ) / 1000
+      );
+
+
+    lastFrameTime =
+      now;
+
+
+    globalTime +=
+      delta;
+
+
+    elapsedInSlide +=
+      delta;
+
+    let slideDuration =
+      2.0;
+
+
+    if (
+      currentSlideIdx >= 0 &&
+      currentSlideIdx <
+      slides.length
+    ) {
+
+      slideDuration =
+        slides[
+          currentSlideIdx
+        ].duration;
+
+    } else if (
+      currentSlideIdx ===
+      slides.length
+    ) {
+
+      slideDuration =
+        999999;
+    }
+
+
+    if (
+      elapsedInSlide >=
+      slideDuration &&
+      currentSlideIdx <
+      slides.length
+    ) {
+
+      currentSlideIdx++;
+
+      elapsedInSlide =
+        0;
+
+
+      triggerSlideTransition(
+        currentSlideIdx
+      );
+    }
+
+
+    const isEntrance =
+      currentSlideIdx === -1;
+
+
+    const isHeartSlide =
+      currentSlideIdx ===
+      slides.length;
+
+    ctx.shadowBlur = 0;
+
+    ctx.shadowColor =
+      "transparent";
+
+
+    ctx.fillStyle =
+      "rgba(5,2,6,0.13)";
+
+
+    ctx.fillRect(
+      0,
+      0,
+      window.innerWidth,
+      window.innerHeight
+    );
+
+    if (
+      isHeartSlide
+    ) {
+
+      const centerX =
+        window.innerWidth /
+        2;
+
+
+      const centerY =
+        window.innerHeight /
+        2 -
+        window.innerHeight *
+        0.05;
+
+
+      const glowRadius =
+        Math.min(
+          window.innerWidth,
+          window.innerHeight
+        ) *
+        (
+          0.35 +
+          0.05 *
+          Math.sin(
+            globalTime * 5
+          )
+        );
+
+
+      const bgGlow =
+        ctx.createRadialGradient(
+          centerX,
+          centerY,
+          5,
+          centerX,
+          centerY,
+          glowRadius
+        );
+
+
+      bgGlow.addColorStop(
+        0,
+        "rgba(244,63,94,0.16)"
+      );
+
+
+      bgGlow.addColorStop(
+        0.5,
+        "rgba(236,72,153,0.06)"
+      );
+
+
+      bgGlow.addColorStop(
+        1,
+        "rgba(0,0,0,0)"
+      );
+
+
+      ctx.fillStyle =
+        bgGlow;
+
+
+      ctx.beginPath();
+
+
+      ctx.arc(
+        centerX,
+        centerY,
+        glowRadius,
+        0,
+        Math.PI * 2
+      );
+
+
+      ctx.fill();
+    }
+
+    createRosePetals();
+
+
+    for (
+      let i = 0;
+      i < rosePetals.length;
+      i++
+    ) {
+
+      const p =
+        rosePetals[i];
+
+
+      p.y +=
+        p.speedY;
+
+
+      p.x +=
+        p.speedX;
+
+
+      p.angle +=
+        p.spin;
+
+
+      p.x +=
+        Math.sin(
+          globalTime * 0.8 +
+          i
+        ) *
+        0.22;
+
+
+      if (
+        p.y >
+        window.innerHeight + 20
+      ) {
+
+        p.y = -20;
+
+        p.x =
+          Math.random() *
+          window.innerWidth;
+      }
+
+
+      ctx.save();
+
+
+      ctx.translate(
+        p.x,
+        p.y
+      );
+
+
+      ctx.rotate(
+        p.angle
+      );
+
+
+      ctx.fillStyle =
+        `rgba(244,63,94,${p.opacity})`;
+
+
+      ctx.shadowBlur =
+        8;
+
+
+      ctx.shadowColor =
+        "rgba(244,63,94,0.6)";
+
+
+      drawTinyHeart(
+        ctx,
+        0,
+        0,
+        p.size
+      );
+
+
+      ctx.restore();
+    }
+
+    if (
+      isEntrance
+    ) {
+
+      const scanProgress =
+        Math.min(
+          1,
+          elapsedInSlide / 2
+        );
+
+
+      const scanY =
+        scanProgress *
+        window.innerHeight;
+
+
+      const grad =
+        ctx.createLinearGradient(
+          0,
+          scanY - 30,
+          0,
+          scanY + 30
+        );
+
+
+      grad.addColorStop(
+        0,
+        "rgba(0,0,0,0)"
+      );
+
+
+      grad.addColorStop(
+        0.5,
+        "rgba(244,63,94,0.28)"
+      );
+
+
+      grad.addColorStop(
+        1,
+        "rgba(0,0,0,0)"
+      );
+
+
+      ctx.fillStyle =
+        grad;
+
+
+      ctx.fillRect(
+        0,
+        scanY - 30,
+        window.innerWidth,
+        60
+      );
+
+
+      const spacing =
+        window.innerWidth < 600
+          ? 15
+          : 18;
+
+
+      const hCount =
+        Math.floor(
+          window.innerWidth /
+          spacing
+        ) + 1;
+
+
+      ctx.shadowBlur =
+        18;
+
+
+      ctx.shadowColor =
+        "#f43f5e";
+
+
+      ctx.fillStyle =
+        "#ffffff";
+
+
+      for (
+        let h = 0;
+        h < hCount;
+        h++
+      ) {
+
+        const hx =
+          h * spacing +
+          Math.sin(
+            globalTime * 6 +
+            h
+          ) * 3;
+
+
+        const hy =
+          scanY +
+          Math.cos(
+            globalTime * 4 +
+            h
+          ) * 2;
+
+
+        drawTinyHeart(
+          ctx,
+          hx,
+          hy,
+          window.innerWidth < 600
+            ? 3.8
+            : 4.5
+        );
+      }
+    }
+
+    let textPulse =
+      1;
+
+
+    let heartPulse =
+      1;
+
+
+    if (
+      isHeartSlide
+    ) {
+
+      const beatCycle =
+        (
+          globalTime
+        ) % 1;
+
+
+      if (
+        beatCycle < 0.15
+      ) {
+
+        heartPulse =
+          1 +
+          Math.sin(
+            (
+              beatCycle /
+              0.15
+            ) *
+            Math.PI
+          ) *
+          0.12;
+
+
+        textPulse =
+          1 +
+          Math.sin(
+            (
+              beatCycle /
+              0.15
+            ) *
+            Math.PI
+          ) *
+          0.06;
+
+      } else if (
+        beatCycle > 0.18 &&
+        beatCycle < 0.33
+      ) {
+
+        const subCycle =
+          (
+            beatCycle -
+            0.18
+          ) /
+          0.15;
+
+
+        heartPulse =
+          1 +
+          Math.sin(
+            subCycle *
+            Math.PI
+          ) *
+          0.08;
+
+
+        textPulse =
+          1 +
+          Math.sin(
+            subCycle *
+            Math.PI
+          ) *
+          0.04;
+      }
+
+
+      if (
+        now -
+        lastHeartbeatTrigger >
+        1000
+      ) {
+
+        playHeartbeat();
+
+        lastHeartbeatTrigger =
+          now;
+      }
+    }
+
+    ctx.shadowBlur =
+      15;
+
+
+    ctx.shadowColor =
+      isHeartSlide
+        ? "rgba(255,30,130,0.95)"
+        : "rgba(255,255,255,0.95)";
+
+
+    ctx.save();
+
+
+    if (
+      isEntrance
+    ) {
+
+      const scanProgress =
+        Math.min(
+          1,
+          elapsedInSlide / 2
+        );
+
+
+      const scanY =
+        scanProgress *
+        window.innerHeight;
+
+
+      ctx.beginPath();
+
+
+      ctx.rect(
+        0,
+        0,
+        window.innerWidth,
+        scanY
+      );
+
+
+      ctx.clip();
+    }
+
+
+    for (
+      let i = 0;
+      i < particles.length;
+      i++
+    ) {
+
+      const p =
+        particles[i];
+
+
+      if (
+        p.isSpare
+      ) {
+
+        p.angle +=
+          0.015 *
+          p.speed;
+
+
+        p.y +=
+          p.vy;
+
+
+        p.x +=
+          p.vx;
+
+
+        p.x +=
+          Math.sin(
+            p.angle +
+            globalTime * 0.6
+          ) *
+          0.12;
+
+
+        if (
+          p.y >
+          window.innerHeight
+        ) {
+
+          p.y = -20;
+
+
+          p.x =
+            Math.random() *
+            window.innerWidth;
+
+
+          p.vy =
+            0.5 +
+            Math.random() *
+            0.8;
+
+
+          p.vx =
+            (
+              Math.random() -
+              0.5
+            ) *
+            0.3;
+        }
+
+
+        if (
+          p.x < 0
+        ) {
+          p.x =
+            window.innerWidth;
+        }
+
+
+        if (
+          p.x >
+          window.innerWidth
+        ) {
+          p.x = 0;
+        }
+
+      } else {
+
+        let targetX =
+          p.targetX;
+
+
+        let targetY =
+          p.targetY;
+
+
+        if (
+          isHeartSlide
+        ) {
+
+          const centerXP =
+            window.innerWidth /
+            2;
+
+
+          const centerYP =
+            window.innerHeight /
+            2 -
+            window.innerHeight *
+            0.05;
+
+
+          const dx =
+            p.originalTargetX -
+            centerXP;
+
+
+          const dy =
+            p.originalTargetY -
+            centerYP;
+
+
+          targetX =
+            centerXP +
+            dx *
+            heartPulse;
+
+
+          targetY =
+            centerYP +
+            dy *
+            heartPulse;
+        }
+
+
+        p.x +=
+          (
+            targetX -
+            p.x
+          ) *
+          0.12;
+
+
+        p.y +=
+          (
+            targetY -
+            p.y
+          ) *
+          0.12;
+      }
+
+
+      if (
+        p.isSpare
+      ) {
+
+        if (
+          i % 10 === 0
+        ) {
+
+          ctx.save();
+
+
+          ctx.fillStyle =
+            "rgba(244,63,94,0.35)";
+
+
+          ctx.shadowBlur =
+            4;
+
+
+          ctx.shadowColor =
+            "rgba(244,63,94,0.5)";
+
+
+          drawTinyHeart(
+            ctx,
+            p.x,
+            p.y,
+            p.size * 0.85
+          );
+
+
+          ctx.restore();
+        }
+
+      } else {
+
+        ctx.fillStyle =
+          p.color;
+
+
+        drawTinyHeart(
+          ctx,
+          p.x,
+          p.y,
+          p.size * 1.15
+        );
+
+
+        if (
+          Math.random() <
+          0.004
+        ) {
+
+          ctx.save();
+
+
+          ctx.strokeStyle =
+            "#ffffff";
+
+
+          ctx.lineWidth =
+            1;
+
+
+          ctx.globalAlpha =
+            0.95;
+
+
+          ctx.shadowBlur =
+            10;
+
+
+          ctx.shadowColor =
+            "#ffffff";
+
+
+          ctx.beginPath();
+
+
+          ctx.moveTo(
+            p.x - 5,
+            p.y
+          );
+
+
+          ctx.lineTo(
+            p.x + 5,
+            p.y
+          );
+
+
+          ctx.moveTo(
+            p.x,
+            p.y - 5
+          );
+
+
+          ctx.lineTo(
+            p.x,
+            p.y + 5
+          );
+
+
+          ctx.stroke();
+
+
+          ctx.restore();
+        }
+      }
+    }
+
+
+    ctx.restore();
+
+    for (
+      let i =
+        clickHearts.length - 1;
+      i >= 0;
+      i--
+    ) {
+
+      const h =
+        clickHearts[i];
+
+
+      h.life++;
+
+
+      h.x +=
+        h.vx;
+
+
+      h.y +=
+        h.vy;
+
+
+      h.vy +=
+        0.08;
+
+
+      h.vx *=
+        0.98;
+
+
+      h.alpha =
+        Math.max(
+          0,
+          1 -
+          h.life /
+          h.maxLife
+        );
+
+
+      h.size =
+        Math.max(
+          0.1,
+          h.size * 0.98
+        );
+
+
+      if (
+        h.life >=
+        h.maxLife
+      ) {
+
+        clickHearts.splice(
+          i,
+          1
+        );
+
+        continue;
+      }
+
+
+      ctx.save();
+
+
+      ctx.fillStyle =
+        h.color;
+
+
+      ctx.globalAlpha =
+        h.alpha;
+
+
+      ctx.shadowBlur =
+        10;
+
+
+      ctx.shadowColor =
+        h.color;
+
+
+      drawTinyHeart(
+        ctx,
+        h.x,
+        h.y,
+        h.size
+      );
+
+
+      ctx.restore();
+    }
+
+    if (
+      isHeartSlide
+    ) {
+
+      ctx.save();
+
+
+      ctx.shadowBlur =
+        18;
+
+
+      ctx.shadowColor =
+        "rgba(255,255,255,0.95)";
+
+
+      ctx.fillStyle =
+        "#ffffff";
+
+
+      ctx.textAlign =
+        "center";
+
+
+      ctx.textBaseline =
+        "middle";
+
+
+      const cx =
+        window.innerWidth /
+        2;
+
+
+      const cy =
+        window.innerHeight /
+        2 -
+        window.innerHeight *
+        0.05;
+
+
+      const textLen =
+        heartText.length;
+
+
+      let fontSizeMultiplier =
+        1;
+
+
+      if (
+        textLen > 12
+      ) {
+
+        fontSizeMultiplier =
+          Math.max(
+            0.62,
+            12 / textLen
+          );
+      }
+
+
+      const sizeMain =
+        Math.max(
+          22,
+          Math.floor(
+            Math.min(
+              window.innerWidth *
+              0.038,
+              window.innerHeight *
+              0.06
+            ) *
+            fontSizeMultiplier
+          ) *
+          textPulse
+        );
+
+
+      ctx.font =
+        `900 ${sizeMain}px "Space Grotesk", sans-serif`;
+
+
+      ctx.fillText(
+        heartText,
+        cx,
+        cy
+      );
+
+
+      const sizeSub =
+        Math.max(
+          11,
+          Math.floor(
+            Math.min(
+              window.innerWidth *
+              0.02,
+              window.innerHeight *
+              0.035
+            ) *
+            fontSizeMultiplier
+          ) *
+          textPulse
+        );
+
+
+      ctx.font =
+        `500 ${sizeSub}px "Inter", sans-serif`;
+
+
+      ctx.fillStyle =
+        "#ffffff";
+
+
+      ctx.fillText(
+        heartSubText,
+        cx,
+        cy +
+        sizeMain * 1.45
+      );
+
+
+      ctx.restore();
+    }
+  }
+
+  overlay.addEventListener(
+    "click",
+    async () => {
+
+      await initAudio();
+
+
+      await startRomanticSong();
+
+
+      overlay.classList.add(
+        "fade-out"
+      );
+
+
+      isPlaying =
+        true;
+
+
+      currentSlideIdx =
+        -1;
+
+
+      elapsedInSlide =
+        0;
+
+
+      globalTime =
+        0;
+
+
+      lastActiveSlide =
+        -1;
+
+
+      lastHeartbeatTrigger =
+        0;
+
+
+      triggerSlideTransition(
+        -1
+      );
+
+
+      setTimeout(
+        () => {
+
+          overlay.style.display =
+            "none";
+
+        },
+        800
+      );
+    }
+  );
+
+  function createClickHearts(
+    x,
+    y
+  ) {
+
+    playSparkle();
+
+
+    const heartColors = [
+      "#ff2a6d",
+      "#ff007f",
+      "#f43f5e",
+      "#ec4899",
+      "#f472b6",
+      "#ffffff"
+    ];
+
+
+    const amount =
+      window.innerWidth < 600
+        ? 10
+        : 15;
+
+
+    for (
+      let i = 0;
+      i < amount;
+      i++
+    ) {
+
+      const angle =
+        Math.PI * 1.25 +
+        Math.random() *
+        Math.PI * 0.5;
+
+
+      const speed =
+        1.2 +
+        Math.random() * 3.5;
+
+
+      clickHearts.push({
+
+        x,
+        y,
+
+        vx:
+          Math.cos(angle) *
+          speed,
+
+        vy:
+          Math.sin(angle) *
+          speed,
+
+        size:
+          4 +
+          Math.random() * 5,
+
+        alpha:
+          1,
+
+        color:
+          heartColors[
+            Math.floor(
+              Math.random() *
+              heartColors.length
+            )
+          ],
+
+        life:
+          0,
+
+        maxLife:
+          60 +
+          Math.floor(
+            Math.random() * 40
+          )
+      });
+    }
+  }
+
+  canvas.addEventListener(
+    "click",
+    (e) => {
+
+      if (!isPlaying) {
+        return;
+      }
+
+
+      const rect =
+        canvas.getBoundingClientRect();
+
+
+      const x =
+        e.clientX -
+        rect.left;
+
+
+      const y =
+        e.clientY -
+        rect.top;
+
+
+      createClickHearts(
+        x,
+        y
+      );
+    }
+  );
+
+  canvas.addEventListener(
+    "touchstart",
+    (e) => {
+
+      if (
+        !isPlaying ||
+        e.touches.length === 0
+      ) {
+        return;
+      }
+
+
+      const rect =
+        canvas.getBoundingClientRect();
+
+
+      const touch =
+        e.touches[0];
+
+
+      const x =
+        touch.clientX -
+        rect.left;
+
+
+      const y =
+        touch.clientY -
+        rect.top;
+
+
+      createClickHearts(
+        x,
+        y
+      );
+
+    },
+    {
+      passive: true
+    }
+  );
+
+  requestAnimationFrame(
+    tick
+  );
+}
+
+setTimeout(
+  () => {
+
+    initStandaloneApp();
+
+  },
+  200
+);
+
+</script>
+
+</body>
+</html>
