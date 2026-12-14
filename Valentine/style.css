@@ -1,0 +1,134 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    background: radial-gradient(circle at top, #1a002b, #000010);
+    font-family: 'Segoe UI',sans-serif;
+    perspective: 1000px;
+}
+
+/* Title */
+h1 {
+    position: absolute;
+    top: 40px;
+    font-size: 40px;
+    background: linear-gradient(45deg,#ff4da6,#ff99cc,#ff4da6);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: glowText 4s ease infinite;
+}
+
+@keyframes glowText {
+    0%{
+        background-position: 0% 50%;
+    }
+    50%{
+        background-position: 100% 50%;
+    }
+    100%{
+        background-position: 0% 50%;
+    }
+}
+
+/* Input Box */
+.input-box{
+    position:absolute;
+    top:110px;
+}
+
+input {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    outline: none;
+    font-size: 16px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 20px;
+    background: #ff4da6;
+    color: white;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+/* Flower */
+.flower {
+    padding: 100px;
+    position: relative;
+    width: 300px;
+    height: 300px;
+}
+
+@keyframes rotateFlower {
+    from{
+        transform: rotateY(0deg);
+    }
+    to{
+        transform: rotateY(360deg);
+    }
+}
+
+.petal {
+    position: absolute;
+    width: 120px;
+    height: 170px;
+    background: radial-gradient(circle at 50% 30%, #ffb3d9, #cc0066);
+    border-radius: 60% 60% 50% 50%;
+    top: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    box-shadow: 0 0 25px rgba(255,0,150,0.6);
+}
+
+/* Center */
+.center {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle,#fff,#ff3399);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 60px #ff66cc;
+}
+
+/* Hearts */
+.heart {
+    position: absolute;
+    color: #ff4da6;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    from{
+        transform: translateY(0);
+    }
+    to{
+        transform: translateY(-100vh);
+    }
+}
+
+/* Message */
+.message {
+    position: absolute;
+    bottom: 50px;
+    font-size: 22px;
+    color: white;
+    text-align: center;
+}
